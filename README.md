@@ -77,11 +77,12 @@ Jika database sudah berisi data dari versi sebelumnya, jalankan `composer instal
     Buka terminal (Command Prompt / PowerShell / Git Bash) di folder project ini (`TA EL`).
 
 4.  **Pasang Dependensi, lalu Jalankan Migrasi & Seed Data**:
-    Jalankan perintah berikut untuk memasang library (termasuk pembuat PDF), membuat semua tabel MySQL, dan mengisi data tiruan penjualan 30 hari terakhir:
+    Jalankan perintah berikut untuk memasang library (termasuk pembuat PDF), membuat semua tabel MySQL, dan mengisi data demo lengkap:
     ```bash
     composer install
     php artisan migrate:fresh --seed
     ```
+    Data demo berisi 27 menu berfoto, 8 member (6 punya akun, 2 offline), 6 promo (termasuk yang sudah berakhir), penjualan 90 hari terakhir, belanja bahan 12 minggu, kritik & saran (sebagian sudah dibalas), dan riwayat tutup buku. Perintah ini **menghapus seluruh data lama** di database tersebut.
 
 5.  **Jalankan Local Dev Server**:
     Jalankan perintah PHP internal server:

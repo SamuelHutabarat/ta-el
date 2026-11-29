@@ -6,6 +6,7 @@ use App\Models\BelanjaBahan;
 use App\Models\KritikSaran;
 use App\Models\Pelanggan;
 use App\Models\Produk;
+use App\Models\Promosi;
 use App\Models\TutupBuku;
 use App\Models\Transaksi;
 use App\Models\User;
@@ -48,7 +49,7 @@ class CrmFeatureTest extends TestCase
         $kasirIds = User::where('role', 'kasir')->pluck('id');
         $this->assertSame(2, $kasirIds->count());
         $this->assertSame(0, Pelanggan::whereIn('user_id', $kasirIds)->count());
-        $this->assertSame(6, Pelanggan::member()->count());
+        $this->assertSame(8, Pelanggan::member()->count()); // 6 berakun + 2 offline
 
         $owner = User::where('role', 'owner')->firstOrFail();
         $this->actingAs($owner)->get('/owner/pelanggan')->assertOk()
@@ -361,6 +362,7 @@ class CrmFeatureTest extends TestCase
     public function test_tutup_buku_locks_belanja_in_closed_period_until_reopened(): void
     {
         BelanjaBahan::query()->delete();
+        TutupBuku::query()->delete();
         Carbon::setTestNow(Carbon::create(2026, 3, 4, 12));
         $owner = User::where('role', 'owner')->firstOrFail();
 
@@ -530,6 +532,34 @@ class CrmFeatureTest extends TestCase
         $this->assertSame(2, preg_match_all('#/Type\s*/Page\b#', $respons->getContent())); // depan & belakang
 
         $this->actingAs($kasir)->get('/owner/kartu-member/pdf')->assertForbidden();
+    }
+
+    public function test_demo_data_covers_every_feature(): void
+    {
+        // Setiap menu punya foto yang benar-benar ada
+        $this->assertSame(27, Produk::count());
+        Produk::all()->each(fn (Produk $p) => $this->assertFileExists(public_path($p->gambar)));
+
+        // Riwayat 3 bulan, tanpa transaksi di masa depan atau nota Rp 0
+        $this->assertSame(0, Transaksi::where('created_at', '>', now())->count());
+        $this->assertSame(0, Transaksi::where('total_akhir', '<=', 0)->count());
+        $this->assertTrue(Transaksi::where('created_at', '<', now()->subDays(85))->exists());
+        $this->assertSame(2, Transaksi::whereDate('created_at', today())->distinct()->count('user_id'));
+
+        // Promo berjalan & berakhir, member offline, balasan, dan riwayat tutup buku
+        $this->assertTrue(Promosi::where('tanggal_selesai', '<', today())->exists());
+        $this->assertSame(2, Pelanggan::whereNull('user_id')->count());
+        $this->assertTrue(KritikSaran::whereNotNull('balasan')->exists());
+        $this->assertTrue(KritikSaran::whereNull('balasan')->exists());
+        $this->assertSame(4, TutupBuku::aktif()->count());
+        $this->assertSame(1, TutupBuku::whereNotNull('dibuka_at')->count());
+
+        // Periode terbaru masih terbuka untuk diperagakan
+        $this->assertNull(TutupBuku::terkunciPada(today()->subDay()));
+
+        $jenisHariPenting = Pelanggan::hariPenting(Carbon::now(), 30)->pluck('jenis')->implode('|');
+        $this->assertStringContainsString('Ulang tahun', $jenisHariPenting);
+        $this->assertStringContainsString('Anniversary', $jenisHariPenting);
     }
 
     private function produkUji(int $harga): Produk
