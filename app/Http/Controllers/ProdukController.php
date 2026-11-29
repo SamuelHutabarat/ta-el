@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Produk;
+use App\Support\GambarProduk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -52,6 +53,7 @@ class ProdukController extends Controller
                 File::makeDirectory($destinationPath, 0777, true, true);
             }
             $image->move($destinationPath, $name);
+            GambarProduk::kompres($destinationPath . '/' . $name);
             $input['gambar'] = 'uploads/produk/' . $name;
         }
 
@@ -101,6 +103,7 @@ class ProdukController extends Controller
                 File::makeDirectory($destinationPath, 0777, true, true);
             }
             $image->move($destinationPath, $name);
+            GambarProduk::kompres($destinationPath . '/' . $name);
 
             // Delete old image if it exists
             if ($produk->gambar && File::exists(public_path($produk->gambar))) {

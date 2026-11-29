@@ -132,7 +132,8 @@ class CrmSystemTest extends TestCase
         $imagePath = null;
         $temporaryImage = storage_path('framework/testing/menu-photo-test.jpg');
         File::ensureDirectoryExists(dirname($temporaryImage));
-        copy(public_path('uploads/produk/1794564783_cafe_latte.jpg'), $temporaryImage);
+        $fotoBesar = imagecreatetruecolor(2400, 1600);
+        imagejpeg($fotoBesar, $temporaryImage);
 
         try {
             $response = $this->actingAs($kasir)->post('/kasir/produk', [
@@ -154,6 +155,7 @@ class CrmSystemTest extends TestCase
             $produk = Produk::where('nama_produk', 'Menu Foto Kasir Test')->firstOrFail();
             $imagePath = public_path($produk->gambar);
             $this->assertFileExists($imagePath);
+            $this->assertLessThanOrEqual(\App\Support\GambarProduk::SISI_MAKS, max(array_slice(getimagesize($imagePath), 0, 2)));
         } finally {
             if ($imagePath && is_file($imagePath)) {
                 unlink($imagePath);

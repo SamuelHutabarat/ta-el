@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Promosi;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 
 class PromosiController extends Controller
 {
@@ -14,6 +17,31 @@ class PromosiController extends Controller
     {
         $promosi = Promosi::orderBy('id', 'desc')->get();
         return view('owner.promosi.index', compact('promosi'));
+    }
+
+    /**
+     * PDF kartu member fisik (A4, depan & belakang) untuk dicetak lalu diisi dengan tulisan tangan.
+     */
+    public function kartuMemberPdf()
+    {
+        // dompdf menyimpan hasil konversi font di sini.
+        $cacheFont = storage_path('framework/cache/kartu-pdf');
+        File::ensureDirectoryExists($cacheFont);
+
+        $options = (new Options())
+            ->setChroot(resource_path())
+            ->setFontDir($cacheFont)
+            ->setFontCache($cacheFont);
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml(view('owner.promosi.kartu-member-pdf')->render());
+        $dompdf->setPaper('a4');
+        $dompdf->render();
+
+        return response($dompdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="kartu-member-kopi-tkp.pdf"',
+        ]);
     }
 
     /**

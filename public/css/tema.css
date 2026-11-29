@@ -1,0 +1,92 @@
+/*
+ * Keterbacaan tema gelap Kopi TKP.
+ * Warna bawaan Bootstrap dirancang untuk latar putih, sehingga di latar cokelat
+ * beberapa teks (muted, placeholder, panah select, badge) menyatu dengan latarnya.
+ */
+:root {
+    --bs-secondary-color: #BFA9A3;
+    --bs-secondary-color-rgb: 191, 169, 163;
+}
+
+.text-muted,
+.text-muted-coffee {
+    color: #C7B3AE !important;
+}
+
+.text-success {
+    color: #5FD6A0 !important;
+}
+
+.text-danger {
+    color: #FF8791 !important;
+}
+
+/* Form */
+.form-control-coffee {
+    color-scheme: dark;
+}
+
+.form-control-coffee::placeholder {
+    color: #A8948E !important;
+    opacity: 1;
+}
+
+.form-control-coffee:disabled {
+    color: #C7B3AE !important;
+}
+
+.form-select.form-control-coffee {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23EAB965' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.form-control-coffee option {
+    background-color: #2D1E1B;
+    color: #FAF5F2;
+}
+
+.table-coffee code {
+    color: inherit;
+}
+
+/* Badge emas lembut, mis. rentang tanggal grafik dan role akun */
+.badge-soft-gold {
+    background: rgba(212, 160, 71, 0.16);
+    border: 1px solid rgba(212, 160, 71, 0.5);
+    color: #FFD98A;
+}
+
+/* Balasan owner pada kritik & saran */
+.balasan-box {
+    background: rgba(212, 160, 71, 0.1);
+    border-left: 3px solid #D4A047;
+    border-radius: 0 10px 10px 0;
+    padding: 0.75rem 1rem;
+    color: #FAF5F2;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.balasan-box .balasan-judul {
+    display: block;
+    color: #FFD98A;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+/* Area berlatar putih (nota/struk) tetap memakai warna teks gelap */
+.receipt-box .text-info {
+    color: #0A6C82 !important;
+}
+
+.receipt-box .text-success {
+    color: #146C43 !important;
+}
+
+.receipt-box .text-danger {
+    color: #B02A37 !important;
+}
+
+.receipt-box .text-muted,
+.receipt-box .text-muted-coffee {
+    color: #555 !important;
+}

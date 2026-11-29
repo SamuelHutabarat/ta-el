@@ -20,9 +20,9 @@
                     <div class="rounded-3 bg-opacity-10 bg-warning text-warning p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
                         <i class="fa-solid fa-rupiah-sign fs-3"></i>
                     </div>
-                    <div class="ms-3 overflow-hidden">
+                    <div class="ms-3">
                         <span class="text-muted-coffee d-block mb-1" style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Total Omset</span>
-                        <h4 class="fw-bold m-0 text-truncate text-warning">Rp {{ number_format($totalSales, 0, ',', '.') }}</h4>
+                        <h4 class="fw-bold m-0 text-warning" style="font-size: 1.25rem;">Rp {{ number_format($totalSales, 0, ',', '.') }}</h4>
                     </div>
                 </div>
             </div>
@@ -81,7 +81,7 @@
             <div class="card-coffee h-100">
                 <div class="card-coffee-header d-flex justify-content-between align-items-center">
                     <h5 class="m-0 fw-bold"><i class="fa-solid fa-chart-simple me-2 text-warning"></i>Grafik Omset 7 Hari Terakhir</h5>
-                    <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-30 px-2.5 py-1 font-monospace" style="font-size: 0.8rem;">
+                    <span class="badge badge-soft-gold px-2 py-1 font-monospace" style="font-size: 0.8rem;">
                         <i class="fa-regular fa-calendar me-1"></i> {{ $chartPeriod ?? '7 Hari Terakhir' }}
                     </span>
                 </div>
@@ -232,6 +232,7 @@
 @endsection
 
 @section('scripts')
+<script src="{{ asset('js/chart.min.js') }}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         if (typeof Chart === 'undefined') {

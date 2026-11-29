@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Periode;
 use App\Support\RingkasanPeriode;
 use App\Support\Telepon;
+use App\Support\Username;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -129,11 +130,14 @@ class OwnerController extends Controller
     }
 
     /**
-     * Store new user. Akun pelanggan cukup nama + nomor telepon; owner & kasir wajib email.
+     * Store new user. Akun pelanggan wajib username + nomor telepon; owner & kasir wajib email.
      */
     public function store(Request $request)
     {
-        $request->merge(['no_telp' => Telepon::normalisasi($request->input('no_telp'))]);
+        $request->merge([
+            'username' => Username::normalisasi($request->input('username')),
+            'no_telp' => Telepon::normalisasi($request->input('no_telp')),
+        ]);
 
         $data = $request->validate($this->aturanPengguna($request, null) + [
             'password' => 'required|string|min:8|confirmed',
@@ -141,6 +145,7 @@ class OwnerController extends Controller
 
         $user = User::create([
             'name' => $data['name'],
+            'username' => $data['role'] === 'pelanggan' ? $data['username'] : null,
             'email' => $data['email'] ?? null,
             'no_telp' => $data['no_telp'] ?? null,
             'password' => Hash::make($data['password']),
@@ -171,13 +176,17 @@ class OwnerController extends Controller
     {
         $user = User::findOrFail($id);
 
-        $request->merge(['no_telp' => Telepon::normalisasi($request->input('no_telp'))]);
+        $request->merge([
+            'username' => Username::normalisasi($request->input('username')),
+            'no_telp' => Telepon::normalisasi($request->input('no_telp')),
+        ]);
 
         $data = $request->validate($this->aturanPengguna($request, $user) + [
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
         $user->name = $data['name'];
+        $user->username = $data['role'] === 'pelanggan' ? $data['username'] : null;
         $user->email = $data['email'] ?? null;
         $user->no_telp = $data['no_telp'] ?? null;
         $user->role = $data['role'];
@@ -319,8 +328,8 @@ class OwnerController extends Controller
     }
 
     /**
-     * Aturan validasi pengguna. Akun pelanggan: nomor telepon wajib (untuk login), email opsional.
-     * Owner & kasir: email wajib, nomor telepon opsional.
+     * Aturan validasi pengguna. Akun pelanggan: username (untuk login) dan nomor telepon wajib, email opsional.
+     * Owner & kasir: email wajib, nomor telepon opsional, tanpa username.
      */
     private function aturanPengguna(Request $request, ?User $user): array
     {
@@ -330,6 +339,7 @@ class OwnerController extends Controller
         return [
             'name' => 'required|string|max:255',
             'role' => ['required', 'string', Rule::in(['owner', 'kasir', 'pelanggan'])],
+            'username' => $pelanggan ? ['required', ...Username::aturan($abaikan)] : ['exclude'],
             'email' => $pelanggan
                 ? ['nullable', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($abaikan)]
                 : ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($abaikan)],

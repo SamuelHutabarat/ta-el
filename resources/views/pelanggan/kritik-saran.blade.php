@@ -7,7 +7,7 @@
     <div class="row mb-4">
         <div class="col-12">
             <h2 class="fw-bold mb-1" style="font-family: 'Playfair Display', serif;">Kritik &amp; Saran</h2>
-            <p class="text-muted-coffee">Ceritakan pengalaman Anda, kami membaca setiap masukan untuk memperbaiki menu dan layanan.</p>
+            <p class="text-muted-coffee">Ceritakan pengalaman Anda, kami membaca setiap masukan untuk memperbaiki menu dan layanan. Balasan dari owner muncul di riwayat kiriman.</p>
         </div>
     </div>
 
@@ -49,14 +49,21 @@
                     <div class="table-responsive">
                         <table class="table table-coffee m-0">
                             <thead>
-                                <tr><th>Tanggal</th><th>Jenis</th><th>Isi</th></tr>
+                                <tr><th>Tanggal</th><th>Jenis</th><th>Isi &amp; Balasan</th></tr>
                             </thead>
                             <tbody>
                                 @forelse($daftar as $k)
                                     <tr>
                                         <td style="white-space: nowrap;">{{ $k->created_at->format('d/m/Y') }}</td>
                                         <td>{{ $k->jenis }}</td>
-                                        <td>{{ $k->isi }}</td>
+                                        <td>
+                                            <div style="white-space: pre-line; overflow-wrap: anywhere;">{{ $k->isi }}</div>
+                                            @if($k->balasan)
+                                                <div class="balasan-box mt-2"><span class="balasan-judul">Balasan Owner · {{ $k->dibalas_pada?->format('d/m/Y H:i') }}</span>{{ $k->balasan }}</div>
+                                            @else
+                                                <small class="text-muted-coffee d-block mt-1">Belum dibalas</small>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="3" class="text-center text-muted-coffee py-4">Belum ada kiriman. Masukan Anda sangat berarti bagi kami.</td></tr>

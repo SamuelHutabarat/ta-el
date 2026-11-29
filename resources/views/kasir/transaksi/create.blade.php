@@ -91,7 +91,7 @@
     .category-pill.active, .category-pill:hover {
         background-color: var(--accent-gold);
         border-color: var(--accent-gold);
-        color: #fff;
+        color: #2D1E1B;
         box-shadow: 0 4px 10px rgba(200, 150, 62, 0.15);
     }
 
@@ -142,7 +142,7 @@
                     <div class="card-coffee h-100 product-grid-card">
                         <div class="position-relative">
                             @if($p->gambar)
-                                <img src="{{ asset($p->gambar) }}" alt="{{ $p->nama_produk }}" class="card-img-top object-fit-cover" style="height: 120px;">
+                                <img src="{{ asset($p->gambar) }}" alt="{{ $p->nama_produk }}" class="card-img-top object-fit-cover" style="height: 120px;" loading="lazy" decoding="async">
                             @else
                                 <div class="card-img-top bg-dark text-warning d-flex align-items-center justify-content-center" style="height: 120px;">
                                     <i class="fa-solid fa-mug-hot fs-2"></i>
@@ -290,7 +290,7 @@
             <div class="modal-body text-center py-4">
                 <div class="p-3 bg-white rounded-3 d-inline-block shadow-sm border mb-3">
                     <!-- Dynamic QR code mockup -->
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KOPI_TKP_MOCKUP_PAYMENT" alt="QRIS" class="img-fluid" style="width: 200px; height: 200px;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KOPI_TKP_MOCKUP_PAYMENT" alt="QRIS" class="img-fluid" style="width: 200px; height: 200px;" loading="lazy">
                 </div>
                 <h5 class="fw-bold text-light mb-1">Kopi Tempat Kamu Pulang</h5>
                 <div class="text-warning fw-bold fs-4 mb-2" id="qrisModalAmount">Rp 0</div>
@@ -307,6 +307,7 @@
 @endsection
 
 @section('scripts')
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 <script>
     // Raw Promotions array from controller to compute coupon discounts in real-time
     const activePromotions = {!! json_encode($promosi) !!};

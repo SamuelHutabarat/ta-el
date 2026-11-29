@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
 use App\Models\User;
 use App\Support\Telepon;
+use App\Support\Username;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,22 +27,27 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Pendaftaran member: cukup nama lengkap dan nomor telepon (tanpa email & alamat).
+     * Pendaftaran member: nama lengkap, username untuk login, dan nomor telepon (tanpa email & alamat).
      *
      * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->merge(['no_telp' => Telepon::normalisasi($request->input('no_telp'))]);
+        $request->merge([
+            'username' => Username::normalisasi($request->input('username')),
+            'no_telp' => Telepon::normalisasi($request->input('no_telp')),
+        ]);
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', ...Username::aturan()],
             'no_telp' => ['required', 'string', 'max:20', 'unique:'.User::class.',no_telp'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $user = User::create([
             'name' => $request->name,
+            'username' => $request->username,
             'email' => null,
             'no_telp' => $request->no_telp,
             'password' => Hash::make($request->password),

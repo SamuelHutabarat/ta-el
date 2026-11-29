@@ -14,17 +14,8 @@
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     
-    <!-- Bootstrap Icons & Font Awesome -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    
-    <!-- Chart.js (Local offline first, CDN fallback) -->
-    <script src="{{ asset('js/chart.min.js') }}"></script>
-    <script>
-        if (typeof Chart === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>');
-        }
-    </script>
 
     <!-- Custom CSS Design System -->
     <style>
@@ -453,6 +444,7 @@
             body { background: #fff !important; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/tema.css') }}">
     @yield('styles')
 </head>
 <body class="">
@@ -665,8 +657,6 @@
 
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 
     <!-- Local table search, sorting, and pagination (no external plugin required) -->
     <script type="module" src="{{ asset('js/table-pagination.js') }}"></script>
@@ -674,18 +664,14 @@
     @yield('scripts')
 
     <script>
-        $(document).ready(function() {
-            $("#menu-toggle").click(function(e) {
-                e.preventDefault();
-                $("body").toggleClass("sidebar-toggled");
-            });
-            
-            // Auto close sidebar on clicking content area in mobile view
-            $(".main-content").click(function() {
-                if ($("body").hasClass("sidebar-toggled")) {
-                    $("body").removeClass("sidebar-toggled");
-                }
-            });
+        document.getElementById('menu-toggle').addEventListener('click', function (e) {
+            e.preventDefault();
+            document.body.classList.toggle('sidebar-toggled');
+        });
+
+        // Auto close sidebar on clicking content area in mobile view
+        document.querySelector('.main-content').addEventListener('click', function () {
+            document.body.classList.remove('sidebar-toggled');
         });
     </script>
 

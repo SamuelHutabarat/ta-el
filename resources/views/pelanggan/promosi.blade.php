@@ -2,6 +2,53 @@
 
 @section('title', 'Voucher & Promosi Member')
 
+@section('styles')
+<style>
+    /* Radius kartu 16px dikurangi garis 1px, supaya header & footer pas mengikuti garisnya */
+    .voucher-card {
+        --voucher-radius: 15px;
+    }
+
+    .voucher-head {
+        border-radius: var(--voucher-radius) var(--voucher-radius) 0 0;
+        padding: 1rem 1.1rem;
+        background: linear-gradient(135deg, rgba(212, 160, 71, 0.26), rgba(212, 160, 71, 0.07));
+        border-bottom: 1px dashed rgba(212, 160, 71, 0.5);
+    }
+
+    .voucher-foot {
+        border-radius: 0 0 var(--voucher-radius) var(--voucher-radius);
+        padding: 1rem 1.1rem;
+        min-height: 7rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.24);
+        border-top: 1px dashed rgba(212, 160, 71, 0.4);
+    }
+
+    .voucher-nilai,
+    .voucher-kode {
+        border-radius: 50px;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.82rem;
+    }
+
+    .voucher-nilai {
+        background: rgba(95, 214, 160, 0.16);
+        border: 1px solid rgba(95, 214, 160, 0.4);
+        color: #7CE6B5;
+    }
+
+    .voucher-kode {
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px dashed rgba(250, 245, 242, 0.4);
+        color: #FAF5F2;
+        letter-spacing: 1px;
+    }
+</style>
+@endsection
+
 @section('content')
 <div class="container-fluid p-0">
     <div class="row mb-4">
@@ -34,27 +81,20 @@
     <div class="row g-4">
         @forelse($promosi as $p)
             <div class="col-12 col-md-6 col-lg-4">
-                <div class="card-coffee h-100 d-flex flex-column justify-content-between">
+                <div class="card-coffee voucher-card h-100 d-flex flex-column justify-content-between">
                     <div>
                         <!-- Header / discount size badge -->
-                        <div class="p-3 bg-dark border-bottom border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
-                            @if($p->diskon_persen > 0)
-                                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2.5 py-1.5 fw-bold" style="font-size: 0.85rem;">
-                                    Diskon {{ $p->diskon_persen }}%
-                                </span>
-                            @elseif($p->diskon_nominal > 0)
-                                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2.5 py-1.5 fw-bold" style="font-size: 0.85rem;">
-                                    Potongan Rp {{ number_format($p->diskon_nominal, 0, ',', '.') }}
-                                </span>
-                            @else
-                                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 px-2.5 py-1.5 fw-bold" style="font-size: 0.85rem;">
-                                    Special Reward
-                                </span>
-                            @endif
-                            
-                            <span class="badge bg-secondary bg-opacity-25 text-light px-2.5 py-1.5 font-monospace" style="font-size: 0.8rem;">
-                                {{ $p->kode_promo }}
+                        <div class="voucher-head d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                            <span class="voucher-nilai fw-bold">
+                                @if($p->diskon_persen > 0)
+                                    <i class="fa-solid fa-percent me-1"></i> Diskon {{ $p->diskon_persen }}%
+                                @elseif($p->diskon_nominal > 0)
+                                    <i class="fa-solid fa-tag me-1"></i> Potongan Rp {{ number_format($p->diskon_nominal, 0, ',', '.') }}
+                                @else
+                                    <i class="fa-solid fa-star me-1"></i> Special Reward
+                                @endif
                             </span>
+                            <span class="voucher-kode font-monospace fw-bold">{{ $p->kode_promo }}</span>
                         </div>
                         
                         <div class="p-3">
@@ -74,7 +114,7 @@
                         </div>
                     </div>
 
-                    <div class="p-3 bg-dark border-top border-secondary border-opacity-10">
+                    <div class="voucher-foot">
                         @if($p->poin_dibutuhkan > 0)
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-muted-coffee" style="font-size: 0.85rem;">Biaya Poin:</span>

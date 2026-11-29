@@ -9,7 +9,11 @@ use App\Models\Pelanggan;
 use App\Models\Produk;
 use App\Models\Promosi;
 use App\Models\Transaksi;
+use App\Models\TutupBuku;
 use App\Models\User;
+use App\Support\Periode;
+use App\Support\RingkasanPeriode;
+use App\Support\Username;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -36,10 +40,10 @@ class DatabaseSeeder extends Seeder
             User::create(['name' => 'Tantri', 'email' => 'tantri@tkp.com', 'password' => $password, 'role' => 'kasir']),
         ];
 
-        // 2. Member: login memakai nomor telepon (tanpa email)
+        // 2. Member: login memakai username (tanpa email)
         $daftarMember = [
             ['nama' => 'Budi Sudrajat', 'no_telp' => '081234567890', 'status' => 'Gold', 'poin' => 120, 'total' => 1500000, 'gabung' => Carbon::now()->subMonths(6), 'lahir' => Carbon::now()->addDays(5)->subYears(28)],
-            ['nama' => 'Samuel', 'no_telp' => '081298765432', 'status' => 'Gold', 'poin' => 95, 'total' => 1250000, 'gabung' => Carbon::now()->subMonths(5), 'lahir' => Carbon::now()->addDays(60)->subYears(30)],
+            ['nama' => 'Samuel', 'no_telp' => '081298765432', 'status' => 'Gold', 'poin' => 95, 'total' => 1250000, 'gabung' => Carbon::now()->subYear()->addDays(12), 'lahir' => Carbon::now()->addDays(60)->subYears(30)],
             ['nama' => 'Siti Aminah', 'no_telp' => '081987654321', 'status' => 'Silver', 'poin' => 45, 'total' => 650000, 'gabung' => Carbon::now()->subMonths(3), 'lahir' => Carbon::now()->addDays(20)->subYears(31)],
             ['nama' => 'Dewi Sartika', 'no_telp' => '087812349999', 'status' => 'Silver', 'poin' => 55, 'total' => 580000, 'gabung' => Carbon::now()->subMonths(2), 'lahir' => Carbon::now()->addDays(10)->subYears(26)],
             ['nama' => 'Rudi Hermawan', 'no_telp' => '08561234567', 'status' => 'Bronze', 'poin' => 15, 'total' => 180000, 'gabung' => Carbon::now()->subMonth(), 'lahir' => null],
@@ -50,6 +54,7 @@ class DatabaseSeeder extends Seeder
         foreach ($daftarMember as $i => $m) {
             $user = User::create([
                 'name' => $m['nama'],
+                'username' => Username::dariNama($m['nama']),
                 'email' => null,
                 'no_telp' => $m['no_telp'],
                 'password' => $password,
@@ -59,6 +64,26 @@ class DatabaseSeeder extends Seeder
             $allMembers[] = Pelanggan::create([
                 'user_id' => $user->id,
                 'kode_pelanggan' => 'PLG-'.str_pad((string) ($i + 1), 4, '0', STR_PAD_LEFT),
+                'nama' => $m['nama'],
+                'no_telp' => $m['no_telp'],
+                'poin' => $m['poin'],
+                'status_member' => $m['status'],
+                'total_belanja' => $m['total'],
+                'tanggal_lahir' => $m['lahir']?->toDateString(),
+                'tanggal_bergabung' => $m['gabung']->toDateString(),
+            ]);
+        }
+
+        // Member offline: didaftarkan di kasir, belum punya akun login
+        $memberOffline = [
+            ['nama' => 'Rina Marlina', 'no_telp' => '081222333444', 'status' => 'Silver', 'poin' => 62, 'total' => 720000, 'gabung' => Carbon::now()->subMonths(4), 'lahir' => Carbon::now()->addDays(25)->subYears(24)],
+            ['nama' => 'Joko Prasetyo', 'no_telp' => '085711122233', 'status' => 'Bronze', 'poin' => 20, 'total' => 210000, 'gabung' => Carbon::now()->subWeeks(6), 'lahir' => null],
+        ];
+
+        foreach ($memberOffline as $m) {
+            $allMembers[] = Pelanggan::create([
+                'user_id' => null,
+                'kode_pelanggan' => Pelanggan::kodeBerikutnya(),
                 'nama' => $m['nama'],
                 'no_telp' => $m['no_telp'],
                 'poin' => $m['poin'],
@@ -153,6 +178,39 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
+        // Menu lainnya (nama, harga, dan deskripsi mengikuti add_menu.php):
+        // [nama, kategori, harga, stok, foto, deskripsi]. Beberapa stok sengaja menipis.
+        $menuLain = [
+            ['Spanish Coffee', 'Kopi', 22000, 60, '1794568406_spanish_coffee.jpg', 'Kopi ala Spanyol dengan sentuhan condensed milk yang manis dan creamy.'],
+            ['Oreo Cheese Latte', 'Kopi', 23000, 55, '1794568244_oreo_cheese_latte.jpg', 'Latte dengan topping Oreo crumble dan cream cheese yang gurih manis.'],
+            ['Regal Vanilla Latte', 'Kopi', 23000, 6, '1794568327_regal_vanilla_latte.jpg', 'Latte premium dengan aroma vanilla Regal yang elegan dan mewah.'],
+            ['Long Black', 'Kopi', 15000, 90, '1794568066_long_black.jpg', 'Espresso yang dituang di atas air panas, menjaga crema dan aroma kopi yang kuat.'],
+            ['Hazelnut Latte', 'Kopi', 22000, 65, '1794567470_hazelnut_latte.webp', 'Latte dengan sirup hazelnut yang nutty dan aromatic, favorit para coffee lover.'],
+            ['Caramello Latte', 'Kopi', 22000, 70, '1794567217_caramello_latte.jpg', 'Latte dengan caramel sauce yang manis dan buttery, cocok untuk sweet tooth.'],
+            ['Choco Latte', 'Kopi', 22000, 60, '1794567285_choco_latte.webp', 'Perpaduan espresso dan cokelat premium yang rich dan indulgent.'],
+            ['Avocado Latte', 'Kopi', 22000, 35, '1794567108_avocado_latte.jpg', 'Latte unik dengan alpukat segar yang creamy dan menyegarkan.'],
+            ['Coffee Beer', 'Kopi', 18000, 8, '1794567380_coffee_beer.jfif', 'Kopi segar dengan sensasi sparkling ala beer, non-alkohol dan refreshing.'],
+            ['Lime Sparkling Coffee', 'Kopi', 23000, 40, '1794567989_lime_sparkling_coffee.jpg', 'Kopi dengan perasan lime dan soda sparkling, segar dan unik untuk dicoba.'],
+            ['Matcha Fusion Latte', 'Non-Kopi', 22000, 45, '1794568120_matcha_fusion_latte.jpeg', 'Matcha Jepang premium yang di-fusion dengan susu segar, creamy dan earthy.'],
+            ['Ice Lychee Yakult Tea', 'Non-Kopi', 20000, 50, '1794567529_ice_lychee_yakult_tea.jpg', 'Teh segar dengan lychee dan Yakult, manis asam yang menyegarkan.'],
+            ['Jasmine Tea', 'Non-Kopi', 15000, 100, '1794567704_jasmine_tea.jpg', 'Teh melati klasik yang harum dan menenangkan, disajikan hangat atau dingin.'],
+            ['Strawberry Smoothie', 'Non-Kopi', 22000, 30, '1794568493_strawberry_smoothie.webp', 'Smoothie strawberry segar yang fruity dan creamy, cocok untuk hari panas.'],
+            ['Lemon Milk Tea', 'Non-Kopi', 18000, 55, '1794567904_lemon_milk_tea.webp', 'Milk tea dengan perasan lemon segar yang memberikan sensasi citrusy dan creamy.'],
+            ['Jasmine Milk Tea', 'Non-Kopi', 18000, 60, '1794567626_jasmine_milk_tea.webp', 'Milk tea dengan aroma melati yang harum dan rasa teh yang smooth.'],
+            ['Thai Tea', 'Non-Kopi', 15000, 85, '1794568556_thai_tea.jpg', 'Teh Thailand yang manis dan creamy dengan warna oranye khas yang menggoda.'],
+        ];
+
+        foreach ($menuLain as [$nama, $kategori, $harga, $stok, $foto, $deskripsi]) {
+            $produkData[] = [
+                'nama_produk' => $nama,
+                'kategori' => $kategori,
+                'harga' => $harga,
+                'deskripsi' => $deskripsi,
+                'stok' => $stok,
+                'gambar' => 'uploads/produk/'.$foto,
+            ];
+        }
+
         $produkModels = [];
         foreach ($produkData as $data) {
             $produkModels[] = Produk::create($data);
@@ -200,19 +258,40 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
+        // [nama, kode, deskripsi, persen, nominal, minimal, poin, mulai, selesai]
+        $promoLain = [
+            ['Tukar Poin Croissant Gratis', 'TKPPASTRY', 'Tukarkan 40 poin reward dengan 1 Croissant Butter gratis.', 0, 18000, 18000, 40, Carbon::now()->subWeeks(2), Carbon::now()->addMonths(3)],
+            ['Weekend Santai', 'TKPWEEKEND', 'Diskon 5% untuk belanja minimal Rp 50.000 di akhir pekan.', 5, 0, 50000, 0, Carbon::now()->subWeek(), Carbon::now()->addMonth()],
+            ['Promo Kemerdekaan', 'TKPMERDEKA', 'Diskon 17% dalam rangka Hari Kemerdekaan.', 17, 0, 45000, 0, Carbon::now()->subMonths(4), Carbon::now()->subMonths(3)],
+        ];
+
+        foreach ($promoLain as [$nama, $kode, $deskripsi, $persen, $nominal, $minimal, $poin, $mulai, $selesai]) {
+            Promosi::create([
+                'nama_promo' => $nama,
+                'kode_promo' => $kode,
+                'deskripsi' => $deskripsi,
+                'diskon_persen' => $persen,
+                'diskon_nominal' => $nominal,
+                'minimal_transaksi' => $minimal,
+                'poin_dibutuhkan' => $poin,
+                'tanggal_mulai' => $mulai,
+                'tanggal_selesai' => $selesai,
+                'status' => true,
+            ]);
+        }
+
         // 5. Seed Transaksi and DetailTransaksi up to TODAY (kanal Offline = datang langsung, Online = pesanan online)
         $paymentMethods = ['Cash', 'QRIS'];
         $trxCounter = 1;
 
-        // Generate transactions for the last 30 days including today
-        for ($i = 29; $i >= 0; $i--) {
+        // Generate transactions for the last 90 days including today
+        for ($i = 89; $i >= 0; $i--) {
             $baseDay = Carbon::now()->subDays($i);
 
-            // 2 to 5 transactions per day
-            $transCount = rand(2, 5);
-            for ($t = 0; $t < $transCount; $t++) {
-                $trxTime = $baseDay->copy()->setHour(rand(8, 21))->setMinute(rand(0, 59))->setSecond(rand(0, 59));
+            // 3 to 6 transactions per day (hari ini selalu 6 agar kedua kasir punya data)
+            $transCount = $i === 0 ? 6 : rand(3, 6);
 
+            foreach ($this->jamTransaksi($baseDay, $transCount) as $trxTime) {
                 // 70% chance of registered member, 30% guest walk-in
                 $pel = (rand(1, 10) <= 7) ? $allMembers[array_rand($allMembers)] : null;
                 $payment = $paymentMethods[array_rand($paymentMethods)];
@@ -249,7 +328,8 @@ class DatabaseSeeder extends Seeder
                 if ($pel) {
                     $diskon = $totalHarga * ($pel->diskonPersen() / 100);
 
-                    if (rand(1, 10) > 8 && $pel->poin >= 50) {
+                    // Tukar poin hanya bila tagihan masih cukup besar, supaya tidak ada nota Rp 0
+                    if (rand(1, 10) > 8 && $pel->poin >= 50 && $totalHarga - $diskon > 22000) {
                         $poinDigunakan = 50;
                         $diskon += 22000.00;
                     }
@@ -306,7 +386,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 6. Seed modal belanja bahan (8 minggu terakhir)
+        // 6. Seed modal belanja bahan (12 minggu terakhir)
         $belanjaRutin = [
             ['Biji Kopi Arabika Blend', 'Biji Kopi', 2, 'kg', 240000, 7],
             ['Susu Full Cream', 'Susu & Krimer', 12, 'liter', 204000, 7],
@@ -320,9 +400,9 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($belanjaRutin as [$nama, $kategori, $jumlah, $satuan, $harga, $intervalHari]) {
-            for ($offset = 0; $offset <= 56; $offset += $intervalHari) {
+            for ($offset = 0; $offset <= 84; $offset += $intervalHari) {
                 BelanjaBahan::create([
-                    'tanggal' => Carbon::today()->subDays(56 - $offset)->toDateString(),
+                    'tanggal' => Carbon::today()->subDays(84 - $offset)->toDateString(),
                     'nama_bahan' => $nama,
                     'kategori' => $kategori,
                     'jumlah' => $jumlah,
@@ -333,9 +413,86 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 7. Seed kritik & saran
-        KritikSaran::create(['pelanggan_id' => $allMembers[0]->id, 'jenis' => 'Saran', 'isi' => 'Mohon tambahkan pilihan susu oat untuk semua menu kopi.']);
-        KritikSaran::create(['pelanggan_id' => $allMembers[2]->id, 'jenis' => 'Kritik', 'isi' => 'Antrian saat jam makan siang cukup panjang, mohon kasir ditambah.']);
-        KritikSaran::create(['pelanggan_id' => null, 'jenis' => 'Saran', 'isi' => 'Kursi di area luar sebaiknya diberi peneduh.']);
+        // 7. Seed kritik & saran (urut dari yang terlama; sebagian sudah dibalas owner)
+        // [indeks member, jenis, hari lalu, isi, balasan]
+        $masukan = [
+            [0, 'Saran', 12, 'Mohon tambahkan pilihan susu oat untuk semua menu kopi.', 'Terima kasih sarannya, Mas Budi. Susu oat sedang kami siapkan dan segera tersedia.'],
+            [2, 'Kritik', 9, 'Antrian saat jam makan siang cukup panjang, mohon kasir ditambah.', 'Mohon maaf atas ketidaknyamanannya, Mbak Siti. Jam makan siang sekarang dijaga dua kasir.'],
+            [3, 'Saran', 6, 'Kursi di area luar sebaiknya diberi peneduh.', null],
+            [1, 'Saran', 4, 'Tolong sediakan colokan listrik tambahan di meja dekat jendela.', 'Siap, colokan tambahan akan kami pasang minggu depan.'],
+            [4, 'Kritik', 2, 'Es di Thai Tea terlalu banyak, rasanya jadi cepat hambar.', null],
+            [5, 'Saran', 1, 'Semoga ada promo khusus mahasiswa di hari biasa.', null],
+        ];
+
+        foreach ($masukan as [$indeks, $jenis, $hariLalu, $isi, $balasan]) {
+            $dikirim = Carbon::now()->subDays($hariLalu);
+            $dibalas = $balasan ? $dikirim->copy()->addHours(3) : null;
+
+            KritikSaran::create(['pelanggan_id' => $allMembers[$indeks]->id, 'jenis' => $jenis, 'isi' => $isi])
+                ->forceFill([
+                    'balasan' => $balasan,
+                    'dibalas_pada' => $dibalas,
+                    'dibalas_oleh' => $balasan ? $owner->id : null,
+                    'created_at' => $dikirim,
+                    'updated_at' => $dibalas ?? $dikirim,
+                ])->save();
+        }
+
+        // 8. Seed riwayat tutup buku. Periode terbaru (kemarin, minggu lalu, bulan lalu)
+        // sengaja dibiarkan terbuka agar proses tutup buku bisa diperagakan.
+        $this->tutupBuku($owner, 'bulanan', Carbon::today()->startOfMonth()->subMonths(2));
+        $this->tutupBuku($owner, 'mingguan', Carbon::today()->subWeeks(4), dibukaKembali: true);
+        $this->tutupBuku($owner, 'mingguan', Carbon::today()->subWeeks(3));
+        $this->tutupBuku($owner, 'mingguan', Carbon::today()->subWeeks(2));
+        $this->tutupBuku($owner, 'harian', Carbon::today()->subDays(2));
+    }
+
+    /**
+     * Jam-jam transaksi pada satu hari, urut dari pagi, tidak pernah melewati saat ini.
+     *
+     * @return array<int, Carbon>
+     */
+    private function jamTransaksi(Carbon $hari, int $jumlah): array
+    {
+        $buka = $hari->copy()->setTime(8, 0);
+        $tutup = $hari->copy()->setTime(21, 59);
+
+        if ($tutup->isFuture()) {
+            $tutup = Carbon::now();
+            // Sebelum jam buka: sebar sejak tengah malam supaya tetap tercatat hari ini.
+            $buka = $buka->lt($tutup) ? $buka : $hari->copy()->startOfDay();
+        }
+
+        $jam = [];
+
+        for ($n = 0; $n < $jumlah; $n++) {
+            $jam[] = Carbon::createFromTimestamp(rand($buka->timestamp, $tutup->timestamp), $buka->timezone);
+        }
+
+        sort($jam);
+
+        return $jam;
+    }
+
+    private function tutupBuku(User $owner, string $tipe, Carbon $acuan, bool $dibukaKembali = false): void
+    {
+        $rentang = Periode::dari($tipe, $acuan);
+        $ringkasan = RingkasanPeriode::hitung($rentang['mulai'], $rentang['selesai']);
+        $ditutup = $rentang['selesai']->copy()->addDay()->setTime(8, 30);
+
+        TutupBuku::create([
+            'tipe' => Periode::TIPE[$tipe],
+            'periode_mulai' => $rentang['mulai']->toDateString(),
+            'periode_selesai' => $rentang['selesai']->toDateString(),
+            'total_penjualan' => $ringkasan['omset'],
+            'total_transaksi' => $ringkasan['transaksi'],
+            'total_diskon' => $ringkasan['diskon'],
+            'total_modal' => $ringkasan['modal'],
+            'laba_kotor' => $ringkasan['laba'],
+            'ditutup_oleh' => $owner->id,
+            'ditutup_at' => min($ditutup, Carbon::now()),
+            'dibuka_oleh' => $dibukaKembali ? $owner->id : null,
+            'dibuka_at' => $dibukaKembali ? min($ditutup->copy()->addDay(), Carbon::now()) : null,
+        ]);
     }
 }

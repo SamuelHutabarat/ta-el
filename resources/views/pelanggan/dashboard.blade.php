@@ -89,13 +89,28 @@
 
     .card-tier-label {
         position: absolute;
-        bottom: 2rem;
-        right: 2rem;
+        top: 2.15rem;
+        left: 6.5rem;
         font-weight: 800;
-        font-size: 1.8rem;
+        font-size: 1.4rem;
         letter-spacing: 2px;
         text-transform: uppercase;
-        opacity: 0.15;
+        color: #FFD98A;
+        opacity: 0.5;
+    }
+
+    @media (max-width: 575.98px) {
+        .card-tier-label {
+            display: none;
+        }
+    }
+
+    /* Kartu promo di panel "Promo Spesial Hari Ini" */
+    .promo-mini {
+        padding: 1rem;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(212, 160, 71, 0.14), rgba(212, 160, 71, 0.04));
+        border: 1px solid rgba(212, 160, 71, 0.3);
     }
 
     /* Glow Poin display */
@@ -260,7 +275,7 @@
                 <div class="card-coffee-body">
                     <div class="d-flex flex-column gap-3">
                         @forelse($promosi as $p)
-                            <div class="p-3 rounded-3 border border-warning border-opacity-15 bg-white bg-opacity-2 flex-grow-1">
+                            <div class="promo-mini flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start mb-1">
                                     <h6 class="fw-bold text-light m-0">{{ $p->nama_promo }}</h6>
                                     <span class="badge bg-warning text-dark font-monospace fw-bold" style="font-size: 0.75rem;">

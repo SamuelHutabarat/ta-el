@@ -44,16 +44,26 @@
                         @enderror
                     </div>
 
+                    @if($user->isPelanggan())
+                        <div class="col-12">
+                            <label for="username" class="form-label form-label-coffee">Username (untuk login)</label>
+                            <input type="text" class="form-control form-control-coffee @error('username') is-invalid @enderror" id="username" name="username" value="{{ old('username', $user->username) }}" maxlength="30" autocapitalize="none" spellcheck="false" required>
+                            @error('username')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    @endif
+
                     <div class="col-12">
                         <label for="email" class="form-label form-label-coffee">Alamat Email (opsional)</label>
-                        <input type="email" class="form-control form-control-coffee @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email', $user->email) }}" autocomplete="username">
+                        <input type="email" class="form-control form-control-coffee @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email', $user->email) }}" autocomplete="email">
                         @error('email')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
                     <div class="col-12">
-                        <label for="no_telp" class="form-label form-label-coffee">No. Telepon (untuk login member)</label>
+                        <label for="no_telp" class="form-label form-label-coffee">No. Telepon</label>
                         <input type="text" class="form-control form-control-coffee @error('no_telp') is-invalid @enderror" id="no_telp" name="no_telp" value="{{ old('no_telp', $user->no_telp) }}" placeholder="Contoh: 081234567890">
                         @error('no_telp')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -63,7 +73,7 @@
                     <div class="col-12">
                         <label class="form-label form-label-coffee">Peran / Role Pengguna</label>
                         <div>
-                            <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-30 px-3 py-2 text-uppercase fw-bold font-monospace" style="font-size: 0.85rem;">
+                            <span class="badge badge-soft-gold px-3 py-2 text-uppercase fw-bold font-monospace" style="font-size: 0.85rem;">
                                 {{ $user->role }}
                             </span>
                         </div>

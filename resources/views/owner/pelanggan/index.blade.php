@@ -56,7 +56,7 @@
                                 </td>
                                 <td>
                                     @if($p->user)
-                                        <span class="text-success" style="font-size: 0.9rem;"><i class="fa-solid fa-circle-check me-1"></i> Aktif (login: {{ $p->user->no_telp ?? $p->user->email }})</span>
+                                        <span class="text-success" style="font-size: 0.9rem;"><i class="fa-solid fa-circle-check me-1"></i> Aktif (login: {{ $p->user->username ?? $p->user->email }})</span>
                                     @else
                                         <span class="text-muted" style="font-size: 0.9rem;"><i class="fa-solid fa-circle-minus me-1"></i> Offline / POS Only</span>
                                     @endif
