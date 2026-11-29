@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::resource('pelanggan', PelangganController::class);
 
     // CRUD Promosi
+    Route::get('/kartu-member/pdf', [PromosiController::class, 'kartuMemberPdf'])->name('kartu-member.pdf');
     Route::resource('promosi', PromosiController::class);
 
     // CRUD Pengguna (Users/Employees)
@@ -77,6 +78,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
 
     // Kritik & saran dari pelanggan
     Route::get('/kritik-saran', [KritikSaranController::class, 'ownerIndex'])->name('kritik-saran.index');
+    Route::put('/kritik-saran/{kritikSaran}/balasan', [KritikSaranController::class, 'balas'])->name('kritik-saran.balas');
 });
 
 // ==========================================

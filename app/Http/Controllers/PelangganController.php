@@ -7,6 +7,7 @@ use App\Models\Promosi;
 use App\Models\Transaksi;
 use App\Models\User;
 use App\Support\Telepon;
+use App\Support\Username;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -36,11 +37,14 @@ class PelangganController extends Controller
     }
 
     /**
-     * Store a new customer. Member cukup nama + nomor telepon; kata sandi opsional untuk akun login.
+     * Store a new customer. Member cukup nama + nomor telepon; username & kata sandi opsional untuk akun login.
      */
     public function store(Request $request)
     {
-        $request->merge(['no_telp' => Telepon::normalisasi($request->input('no_telp'))]);
+        $request->merge([
+            'username' => Username::normalisasi($request->input('username')),
+            'no_telp' => Telepon::normalisasi($request->input('no_telp')),
+        ]);
 
         $data = $request->validate([
             'nama' => 'required|string|max:255',
@@ -48,14 +52,16 @@ class PelangganController extends Controller
             'tanggal_lahir' => 'nullable|date|before:today',
             'poin' => 'required|integer|min:0',
             'status_member' => ['required', 'string', Rule::in(['Bronze', 'Silver', 'Gold'])],
-            // optional login account (login dengan nomor telepon)
-            'password' => 'nullable|string|min:8|confirmed',
+            // akun login opsional (username + kata sandi, harus diisi berpasangan)
+            'username' => ['nullable', 'required_with:password', ...Username::aturan()],
+            'password' => 'nullable|required_with:username|string|min:8|confirmed',
         ]);
 
         $akun = null;
         if ($request->filled('password')) {
             $akun = User::create([
                 'name' => $data['nama'],
+                'username' => $data['username'],
                 'email' => null,
                 'no_telp' => $data['no_telp'],
                 'password' => Hash::make($data['password']),
@@ -97,12 +103,19 @@ class PelangganController extends Controller
     {
         $request->merge(['no_telp' => Telepon::normalisasi($request->input('no_telp'))]);
 
+        if ($request->has('username')) {
+            $request->merge(['username' => Username::normalisasi($request->input('username'))]);
+        }
+
         $data = $request->validate([
             'nama' => 'required|string|max:255',
             'no_telp' => ['required', 'string', 'max:20', Rule::unique('pelanggan', 'no_telp')->ignore($pelanggan->id), Rule::unique('users', 'no_telp')->ignore($pelanggan->user_id)],
             'tanggal_lahir' => 'nullable|date|before:today',
             'poin' => 'required|integer|min:0',
             'status_member' => ['required', 'string', Rule::in(['Bronze', 'Silver', 'Gold'])],
+            'username' => $pelanggan->user
+                ? ['sometimes', 'required', ...Username::aturan($pelanggan->user_id)]
+                : ['exclude'],
         ]);
 
         $pelanggan->update([
@@ -113,11 +126,12 @@ class PelangganController extends Controller
             'status_member' => $data['status_member'],
         ]);
 
-        // Sync name & phone to the login account if linked
+        // Sync name, phone & username to the login account if linked
         if ($pelanggan->user) {
             $pelanggan->user->update([
                 'name' => $data['nama'],
                 'no_telp' => $data['no_telp'],
+                'username' => $data['username'] ?? $pelanggan->user->username,
             ]);
         }
 

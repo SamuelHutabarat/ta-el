@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\User;
 use App\Support\Telepon;
+use App\Support\Username;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,7 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $aturan = [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'nullable',
@@ -33,10 +34,21 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
         ];
+
+        // Hanya member yang login memakai username.
+        if ($this->user()->isPelanggan()) {
+            $aturan['username'] = ['sometimes', 'required', ...Username::aturan($this->user()->id)];
+        }
+
+        return $aturan;
     }
 
     protected function prepareForValidation(): void
     {
         $this->merge(['no_telp' => Telepon::normalisasi($this->input('no_telp'))]);
+
+        if ($this->has('username')) {
+            $this->merge(['username' => Username::normalisasi($this->input('username'))]);
+        }
     }
 }

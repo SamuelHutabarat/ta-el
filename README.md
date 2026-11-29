@@ -10,14 +10,15 @@ Sistem memiliki tiga role: **Owner**, **Kasir**, dan **Pelanggan**.
 ### 1. Owner (Pemilik Toko)
 *   **Dashboard CRM**: omset 7 hari terakhir, total pendapatan, jumlah transaksi, total member, distribusi level member, menu terlaris, transaksi terbaru, dan **hari penting pelanggan setia** (ulang tahun dan ulang tahun keanggotaan Gold/Silver dalam 30 hari ke depan).
 *   **CRUD Produk**: manajemen menu kopi & produk (nama, kategori, harga, stok, deskripsi, upload gambar).
-*   **CRUD Pelanggan (Member)**: daftarkan member cukup dengan nama dan nomor telepon (kata sandi opsional untuk login), edit data, atur poin reward dan level, serta cetak **kartu member**.
+*   **CRUD Pelanggan (Member)**: daftarkan member cukup dengan nama dan nomor telepon (username & kata sandi opsional untuk login), edit data, atur poin reward dan level, serta cetak **kartu member**.
 *   **CRUD Promosi**: program diskon (persen/nominal), syarat minimal belanja, dan biaya penukaran poin reward.
+*   **Cetak Kartu Member (PDF)**: dari halaman Program Promosi, mencetak kartu fisik (A4, depan & belakang, 10 kartu per lembar) dengan Nama, No. HP, dan kotak stempel kosong untuk diisi tulis tangan.
 *   **CRUD Pengguna**: akun login Owner, Kasir, dan Pelanggan.
 *   **Kelola Transaksi**: riwayat transaksi per **harian, mingguan, atau bulanan**, lengkap dengan kanal (datang langsung / online).
 *   **Laporan Penjualan**: omset, diskon, modal belanja bahan, dan selisihnya per harian, mingguan, atau bulanan; export CSV (Excel) dan PDF.
 *   **Modal Belanja Bahan**: catat belanja bahan baku, dengan rekap modal **per minggu** dan **per bulan** berikut perbandingan omset.
 *   **Buka / Tutup Buku**: menutup buku periode yang sudah berakhir (harian, mingguan, bulanan). Belanja pada periode yang sudah ditutup terkunci sampai buku dibuka kembali.
-*   **Kritik & Saran**: masukan dari member.
+*   **Kritik & Saran**: baca masukan dari member beserta nama & kode pelanggan, lalu balas.
 
 ### 2. Kasir
 *   **Dashboard Kasir**: omset dan jumlah transaksi kasir hari ini, serta pesanan terbaru.
@@ -29,10 +30,10 @@ Sistem memiliki tiga role: **Owner**, **Kasir**, dan **Pelanggan**.
 *   **Kartu Member**: lihat dan cetak kartu yang menampilkan level dan poin reward.
 *   **Menu Kopi TKP**: klik foto menu untuk melihat deskripsi, harga, dan ketersediaan.
 *   **Voucher Reward Poin** dan **Riwayat Transaksi**.
-*   **Kritik & Saran**: kirim masukan dan lihat riwayat kiriman.
+*   **Kritik & Saran**: kirim masukan, lihat riwayat kiriman, dan baca balasan owner.
 
 ### Registrasi & Login
-*   Pelanggan mendaftar cukup dengan **nama dan nomor telepon** (plus kata sandi), lalu login memakai **nomor telepon**.
+*   Pelanggan mendaftar dengan **nama, username, dan nomor telepon** (plus kata sandi), lalu login memakai **username**.
 *   Owner dan Kasir login memakai **email**.
 
 ---
@@ -45,19 +46,19 @@ Semua akun di bawah ini disediakan otomatis oleh database seeder dengan password
 | **Owner** | `owner@tkp.com` | `password` | Akses penuh seluruh statistik, CRUD, laporan, dan tutup buku |
 | **Kasir** | `owit@tkp.com` | `password` | Kasir POS, menu, & riwayat transaksi (Owit) |
 | **Kasir** | `tantri@tkp.com` | `password` | Kasir POS, menu, & riwayat transaksi (Tantri) |
-| **Pelanggan (Gold)** | `081234567890` | `password` | Budi Sudrajat, Gold, 120 poin, login dengan nomor telepon |
-| **Pelanggan (Silver)** | `081987654321` | `password` | Siti Aminah, Silver, 45 poin, login dengan nomor telepon |
-| **Pelanggan (Bronze)** | `08561234567` | `password` | Rudi Hermawan, Bronze, 15 poin, login dengan nomor telepon |
+| **Pelanggan (Gold)** | `budisudrajat` | `password` | Budi Sudrajat, Gold, 120 poin, login dengan username |
+| **Pelanggan (Silver)** | `sitiaminah` | `password` | Siti Aminah, Silver, 45 poin, login dengan username |
+| **Pelanggan (Bronze)** | `rudihermawan` | `password` | Rudi Hermawan, Bronze, 15 poin, login dengan username |
 
 ---
 
 ### Upgrade Database yang Sudah Ada
-Jika database sudah berisi data dari versi sebelumnya, cukup jalankan `php artisan migrate`. Role `barista` otomatis berubah menjadi `kasir`, tabel loyalitas dipindahkan ke data pelanggan lalu dihapus, dan profil member milik staf dilepas. Akun seed `barista@tkp.com` ikut menjadi kasir, jadi hapus lewat menu **Kelola Pengguna** jika hanya ingin dua kasir (owit & tantri).
+Jika database sudah berisi data dari versi sebelumnya, jalankan `composer install` lalu `php artisan migrate`. Akun member lama otomatis mendapat username dari namanya (contoh: Budi Sudrajat menjadi `budisudrajat`). Role `barista` otomatis berubah menjadi `kasir`, tabel loyalitas dipindahkan ke data pelanggan lalu dihapus, dan profil member milik staf dilepas. Akun seed `barista@tkp.com` ikut menjadi kasir, jadi hapus lewat menu **Kelola Pengguna** jika hanya ingin dua kasir (owit & tantri).
 
 ---
 
 ## ⚙️ Persyaratan Sistem (System Requirements)
-*   PHP >= 8.2 (Direkomendasikan PHP 8.2 atau 8.3)
+*   PHP 8.3 sampai 8.5 (PHP 8.6 belum didukung), dengan ekstensi GD untuk mengecilkan foto menu
 *   Composer
 *   MySQL (melalui XAMPP)
 *   Web Browser modern (Chrome/Firefox/Edge)
@@ -75,9 +76,10 @@ Jika database sudah berisi data dari versi sebelumnya, cukup jalankan `php artis
 3.  **Buka Terminal di Folder Project**:
     Buka terminal (Command Prompt / PowerShell / Git Bash) di folder project ini (`TA EL`).
 
-4.  **Jalankan Migrasi & Seed Data**:
-    Jalankan perintah berikut untuk membuat semua tabel MySQL beserta data tiruan penjualan 30 hari terakhir secara otomatis:
+4.  **Pasang Dependensi, lalu Jalankan Migrasi & Seed Data**:
+    Jalankan perintah berikut untuk memasang library (termasuk pembuat PDF), membuat semua tabel MySQL, dan mengisi data tiruan penjualan 30 hari terakhir:
     ```bash
+    composer install
     php artisan migrate:fresh --seed
     ```
 
@@ -97,7 +99,7 @@ Project ini mengimplementasikan database relasional MySQL dengan relasi model se
 
 *   **User (`users`)**:
     *   Menampung login multi-user (`role`: `owner`, `kasir`, `pelanggan`).
-    *   `email` wajib untuk staf (owner & kasir), sedangkan `no_telp` dipakai member untuk login.
+    *   `email` wajib untuk staf (owner & kasir), sedangkan `username` dipakai member untuk login.
     *   `hasOne(Pelanggan)`: Menghubungkan akun pelanggan dengan profil membernya. Kasir dan owner tidak pernah memiliki profil member.
 *   **Pelanggan (`pelanggan`)**:
     *   Menyimpan info member (`kode_pelanggan`, `nama`, `no_telp`, `poin`, `status_member`, `total_belanja`, `tanggal_lahir`, `tanggal_bergabung`). Kolom `alamat` tidak lagi diisi dari form.
@@ -115,7 +117,7 @@ Project ini mengimplementasikan database relasional MySQL dengan relasi model se
     *   Menyimpan detail kuantitas item (`transaksi_id`, `produk_id`, `jumlah`, `harga_satuan`, `subtotal`).
 *   **Promosi (`promosi`)**:
     *   Menyimpan program promo (`nama_promo`, `kode_promo`, `diskon_persen`, `diskon_nominal`, `minimal_transaksi`, `poin_dibutuhkan`, `tanggal_mulai`, `tanggal_selesai`, `status`).
-*   **Kritik & Saran (`kritik_saran`)**: masukan dari member (`pelanggan_id`, `jenis` Kritik/Saran, `isi`).
+*   **Kritik & Saran (`kritik_saran`)**: masukan dari member (`pelanggan_id`, `nama_pengirim`, `kode_pengirim`, `jenis` Kritik/Saran, `isi`) beserta balasan owner (`balasan`, `dibalas_pada`, `dibalas_oleh`).
 *   **Belanja Bahan (`belanja_bahan`)**: modal belanja bahan baku (`tanggal`, `nama_bahan`, `kategori`, `jumlah`, `satuan`, `harga_total`).
 *   **Tutup Buku (`tutup_buku`)**: ringkasan final periode yang sudah ditutup (omset, transaksi, diskon, modal, laba kotor) beserta penutup dan waktu buka kembali.
 

@@ -104,6 +104,7 @@
             transform: translateY(-1px);
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/tema.css') }}">
 </head>
 <body>
 
@@ -111,7 +112,7 @@
         <!-- Logo Header -->
         <div class="register-header">
             <h2>Kopi Tempat Kamu Pulang</h2>
-            <p>Daftar Member Baru (nama &amp; nomor telepon)</p>
+            <p>Daftar Member Baru</p>
         </div>
 
         <div class="register-body">
@@ -138,9 +139,18 @@
                     </div>
                 </div>
 
+                <!-- Username Input -->
+                <div class="mb-3">
+                    <label for="username" class="form-label" style="color: var(--text-muted-coffee); font-weight: 500;">Username (untuk login)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-muted-coffee" style="border-color: rgba(200, 150, 62, 0.2) !important;"><i class="fa-solid fa-at"></i></span>
+                        <input type="text" class="form-control form-control-coffee" id="username" name="username" value="{{ old('username') }}" placeholder="Contoh: rianpratama" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false">
+                    </div>
+                </div>
+
                 <!-- Phone Input -->
                 <div class="mb-3">
-                    <label for="no_telp" class="form-label" style="color: var(--text-muted-coffee); font-weight: 500;">Nomor Telepon (untuk login)</label>
+                    <label for="no_telp" class="form-label" style="color: var(--text-muted-coffee); font-weight: 500;">Nomor Telepon</label>
                     <div class="input-group">
                         <span class="input-group-text bg-dark border-secondary text-muted-coffee" style="border-color: rgba(200, 150, 62, 0.2) !important;"><i class="fa-solid fa-phone"></i></span>
                         <input type="tel" class="form-control form-control-coffee" id="no_telp" name="no_telp" value="{{ old('no_telp') }}" placeholder="Contoh: 081234567890" required autocomplete="tel">

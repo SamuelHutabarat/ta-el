@@ -31,7 +31,7 @@
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label for="no_telp" class="form-label form-label-coffee">No. Telepon / Login <span class="text-danger">*</span></label>
+                        <label for="no_telp" class="form-label form-label-coffee">No. Telepon / WhatsApp <span class="text-danger">*</span></label>
                         <input type="text" class="form-control form-control-coffee @error('no_telp') is-invalid @enderror" id="no_telp" name="no_telp" value="{{ old('no_telp', $pelanggan->no_telp) }}" required>
                         @error('no_telp')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
@@ -58,10 +58,18 @@
                         @error('poin')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
-                    <div class="col-12">
-                        <label class="form-label form-label-coffee">Akun Login</label>
-                        <input type="text" class="form-control form-control-coffee" value="{{ $pelanggan->user ? 'Aktif (login dengan no. telepon: '.($pelanggan->user->no_telp ?? '-').')' : 'Belum ada akun login (member offline / POS)' }}" disabled>
-                    </div>
+                    @if($pelanggan->user)
+                        <div class="col-12">
+                            <label for="username" class="form-label form-label-coffee">Akun Login (Username) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-coffee @error('username') is-invalid @enderror" id="username" name="username" value="{{ old('username', $pelanggan->user->username) }}" maxlength="30" autocapitalize="none" spellcheck="false" required>
+                            @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    @else
+                        <div class="col-12">
+                            <label class="form-label form-label-coffee">Akun Login</label>
+                            <input type="text" class="form-control form-control-coffee" value="Belum ada akun login (member offline / POS)" disabled>
+                        </div>
+                    @endif
 
                     <div class="col-12 mt-4 text-end">
                         <a href="{{ route('owner.pelanggan.index') }}" class="btn btn-outline-gold me-2 px-4">Batal</a>

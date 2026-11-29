@@ -118,6 +118,7 @@
             color: var(--text-light);
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/tema.css') }}">
 </head>
 <body>
 
@@ -152,10 +153,10 @@
 
                 <!-- Email Input -->
                 <div class="mb-3">
-                    <label for="email" class="form-label" style="color: var(--text-muted-coffee); font-weight: 500;">Email atau No. Telepon</label>
+                    <label for="email" class="form-label" style="color: var(--text-muted-coffee); font-weight: 500;">Email atau Username</label>
                     <div class="input-group">
-                        <span class="input-group-text bg-dark border-secondary text-muted-coffee" style="border-color: rgba(200, 150, 62, 0.2) !important;"><i class="fa-solid fa-envelope"></i></span>
-                        <input type="text" class="form-control form-control-coffee" id="email" name="email" value="{{ old('email') }}" placeholder="Email staf, atau nomor telepon member" required autofocus autocomplete="username">
+                        <span class="input-group-text bg-dark border-secondary text-muted-coffee" style="border-color: rgba(200, 150, 62, 0.2) !important;"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" class="form-control form-control-coffee" id="email" name="email" value="{{ old('email') }}" placeholder="Email staf, atau username member" required autofocus autocomplete="username" autocapitalize="none" spellcheck="false">
                     </div>
                 </div>
 
@@ -208,7 +209,7 @@
                     </tr>
                     <tr>
                         <td class="text-muted-coffee">Member (Gold):</td>
-                        <td class="font-monospace fw-bold" style="font-size: 0.8rem;">081234567890 / 081298765432</td>
+                        <td class="font-monospace fw-bold" style="font-size: 0.8rem;">budisudrajat / samuel</td>
                     </tr>
                 </table>
             </div>

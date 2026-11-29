@@ -39,7 +39,7 @@
                             <tr>
                                 <td>
                                     @if($p->gambar)
-                                        <img src="{{ asset($p->gambar) }}" alt="{{ $p->nama_produk }}" class="rounded object-fit-cover" style="width: 60px; height: 60px; border: 1.5px solid var(--accent-gold);">
+                                        <img src="{{ asset($p->gambar) }}" loading="lazy" decoding="async" alt="{{ $p->nama_produk }}" class="rounded object-fit-cover" style="width: 60px; height: 60px; border: 1.5px solid var(--accent-gold);">
                                     @else
                                         <div class="rounded bg-opacity-15 bg-warning text-warning d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; border: 1.5px dashed var(--accent-gold);">
                                             <i class="fa-solid fa-mug-hot fs-4"></i>

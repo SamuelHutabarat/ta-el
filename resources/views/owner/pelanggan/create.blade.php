@@ -10,7 +10,7 @@
                 <i class="fa-solid fa-arrow-left me-2"></i> Kembali ke Daftar Member
             </a>
             <h2 class="fw-bold mt-2 mb-1" style="font-family: 'Playfair Display', serif;">Daftarkan Member Baru</h2>
-            <p class="text-muted-coffee">Cukup isi nama dan nomor telepon. Nomor telepon juga dipakai pelanggan untuk login.</p>
+            <p class="text-muted-coffee">Cukup isi nama dan nomor telepon. Isi username dan kata sandi bila member ingin punya akun login.</p>
         </div>
     </div>
 
@@ -62,9 +62,14 @@
                 <h5 class="text-warning border-bottom pb-2 mb-3" style="font-size: 1.05rem;">
                     <i class="fa-solid fa-key me-2"></i> Akun Login Member (Opsional)
                 </h5>
-                <p class="text-muted-coffee" style="font-size: 0.85rem;">Isi kata sandi jika member ingin login sendiri ke portal dengan nomor telepon di atas untuk melihat poin dan kartunya.</p>
+                <p class="text-muted-coffee" style="font-size: 0.85rem;">Isi username dan kata sandi jika member ingin login sendiri ke portal untuk melihat poin dan kartunya.</p>
 
                 <div class="row g-3">
+                    <div class="col-12">
+                        <label for="username" class="form-label form-label-coffee">Username</label>
+                        <input type="text" class="form-control form-control-coffee @error('username') is-invalid @enderror" id="username" name="username" value="{{ old('username') }}" placeholder="Contoh: rianpratama" maxlength="30" autocapitalize="none" spellcheck="false" autocomplete="off">
+                        @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
                     <div class="col-12 col-md-6">
                         <label for="password" class="form-label form-label-coffee">Kata Sandi</label>
                         <input type="password" class="form-control form-control-coffee @error('password') is-invalid @enderror" id="password" name="password" placeholder="Minimal 8 karakter">

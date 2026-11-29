@@ -14,9 +14,30 @@ class KritikSaranController extends Controller
      */
     public function ownerIndex()
     {
-        $daftar = KritikSaran::with('pelanggan')->orderBy('id', 'desc')->get();
+        $daftar = KritikSaran::with(['pelanggan', 'pembalas'])->orderBy('id', 'desc')->paginate(10);
+        $belumDibalas = KritikSaran::whereNull('balasan')->count();
 
-        return view('owner.kritik-saran.index', compact('daftar'));
+        return view('owner.kritik-saran.index', compact('daftar', 'belumDibalas'));
+    }
+
+    /**
+     * Owner: kirim atau ubah balasan untuk satu masukan.
+     */
+    public function balas(Request $request, KritikSaran $kritikSaran)
+    {
+        // Error bag per masukan supaya pesan validasi muncul di form yang benar.
+        $data = $request->validateWithBag('balas'.$kritikSaran->id, [
+            'balasan' => 'required|string|min:2|max:1000',
+        ]);
+
+        $kritikSaran->update([
+            'balasan' => $data['balasan'],
+            'dibalas_pada' => now(),
+            'dibalas_oleh' => auth()->id(),
+        ]);
+
+        return redirect()->back()
+            ->with('success', 'Balasan untuk '.$kritikSaran->namaPengirim().' sudah terkirim.');
     }
 
     /**

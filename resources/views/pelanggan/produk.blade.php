@@ -40,7 +40,7 @@
                                     data-gambar="{{ $p->gambar ? asset($p->gambar) : '' }}"
                                     aria-label="Lihat detail {{ $p->nama_produk }}">
                                 @if($p->gambar)
-                                    <img src="{{ asset($p->gambar) }}" alt="{{ $p->nama_produk }}" class="card-img-top object-fit-cover" style="height: 180px; border-bottom: 1px solid rgba(200, 150, 62, 0.15);">
+                                    <img src="{{ asset($p->gambar) }}" loading="lazy" decoding="async" alt="{{ $p->nama_produk }}" class="card-img-top object-fit-cover" style="height: 180px; border-bottom: 1px solid rgba(200, 150, 62, 0.15);">
                                 @else
                                     <div class="card-img-top bg-opacity-10 bg-warning text-warning d-flex align-items-center justify-content-center" style="height: 180px; border-bottom: 1px solid rgba(200, 150, 62, 0.15);">
                                         <i class="fa-solid fa-mug-hot fs-1"></i>

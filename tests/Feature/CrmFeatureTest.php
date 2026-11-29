@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\BelanjaBahan;
+use App\Models\KritikSaran;
 use App\Models\Pelanggan;
 use App\Models\Produk;
 use App\Models\TutupBuku;
@@ -75,7 +76,7 @@ class CrmFeatureTest extends TestCase
         $this->actingAs($owner)->get('/owner/dashboard')->assertOk()->assertDontSee('Loyalitas Pelanggan');
     }
 
-    public function test_member_registers_with_name_and_phone_and_logs_in_with_phone(): void
+    public function test_member_registers_with_username_and_logs_in_with_it(): void
     {
         // Sebagai tamu: validasi nomor telepon memakai pesan Bahasa Indonesia (bukan kunci terjemahan)
         $this->post('/register', [
@@ -87,6 +88,7 @@ class CrmFeatureTest extends TestCase
 
         $this->post('/register', [
             'name' => 'Rian Pratama',
+            'username' => ' RianPratama ',
             'no_telp' => '+62 812-3456-7999',
             'password' => 'password123',
             'password_confirmation' => 'password123',
@@ -104,11 +106,20 @@ class CrmFeatureTest extends TestCase
         $this->post('/logout');
         $this->assertGuest();
 
+        // Nomor telepon tidak lagi bisa dipakai untuk login
         $this->post('/login', [
-            'email' => '+62 812-3456-7999',
+            'email' => '081234567999',
+            'password' => 'password123',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Username tidak peka huruf besar/kecil
+        $this->post('/login', [
+            'email' => 'RianPratama',
             'password' => 'password123',
         ])->assertRedirect(route('dashboard', absolute: false));
         $this->assertAuthenticatedAs($user);
+        $this->assertSame('rianpratama', $user->username);
     }
 
     public function test_registration_links_existing_offline_member_with_same_phone(): void
@@ -126,6 +137,7 @@ class CrmFeatureTest extends TestCase
 
         $this->post('/register', [
             'name' => 'Dewi Online',
+            'username' => 'dewionline',
             'no_telp' => '08999000111',
             'password' => 'password123',
             'password_confirmation' => 'password123',
@@ -176,11 +188,12 @@ class CrmFeatureTest extends TestCase
             'role' => 'pelanggan',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertSessionHasErrors('no_telp');
+        ])->assertSessionHasErrors(['no_telp', 'username']);
 
         $this->actingAs($owner)->post('/owner/pengguna', [
             'name' => 'Member Baru',
             'role' => 'pelanggan',
+            'username' => 'memberbaru',
             'no_telp' => '0812 9999 0000',
             'password' => 'password123',
             'password_confirmation' => 'password123',
@@ -420,7 +433,103 @@ class CrmFeatureTest extends TestCase
         $this->actingAs($member)->get('/pelanggan/dashboard')->assertOk()->assertSee('Kartu Member');
         $this->actingAs($member)->get('/pelanggan/transaksi')->assertOk()->assertSee('Kasir');
         $this->actingAs($member)->get('/pelanggan/promosi')->assertOk()->assertSee('Poin Reward Anda');
-        $this->actingAs($member)->get('/profile')->assertOk()->assertSee('No. Telepon (untuk login member)');
+        $this->actingAs($member)->get('/profile')->assertOk()->assertSee('Username (untuk login)');
+    }
+
+    public function test_owner_registers_member_account_with_username_and_password(): void
+    {
+        $owner = User::where('role', 'owner')->firstOrFail();
+        $data = ['nama' => 'Akun Baru', 'no_telp' => '08155556666', 'poin' => 0, 'status_member' => 'Bronze'];
+
+        // Username dan kata sandi harus diisi berpasangan
+        $this->actingAs($owner)->post('/owner/pelanggan', $data + [
+            'password' => 'password123', 'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('username');
+        $this->actingAs($owner)->post('/owner/pelanggan', $data + ['username' => 'akunbaru'])
+            ->assertSessionHasErrors('password');
+
+        $this->actingAs($owner)->post('/owner/pelanggan', $data + [
+            'username' => 'budisudrajat', 'password' => 'password123', 'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('username'); // sudah dipakai
+
+        $this->actingAs($owner)->post('/owner/pelanggan', $data + [
+            'username' => 'akun baru', 'password' => 'password123', 'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('username'); // tidak boleh ada spasi
+
+        $this->actingAs($owner)->post('/owner/pelanggan', $data + [
+            'username' => 'AkunBaru', 'password' => 'password123', 'password_confirmation' => 'password123',
+        ])->assertRedirect(route('owner.pelanggan.index'));
+
+        $this->post('/logout');
+        $this->post('/login', ['email' => 'akunbaru', 'password' => 'password123'])
+            ->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticated();
+    }
+
+    public function test_existing_member_accounts_receive_usernames_from_their_names(): void
+    {
+        User::where('role', 'pelanggan')->update(['username' => null]);
+        User::create(['name' => 'Budi Sudrajat', 'no_telp' => '08100000001', 'password' => 'password', 'role' => 'pelanggan']);
+
+        $migrasi = require base_path('database/migrations/2026_11_29_000002_add_username_to_users_table.php');
+        $migrasi->down();
+        $migrasi->up();
+
+        $this->assertSame('budisudrajat', User::where('no_telp', '081234567890')->value('username'));
+        $this->assertSame('budisudrajat2', User::where('no_telp', '08100000001')->value('username'));
+        $this->assertNull(User::where('role', 'owner')->value('username'));
+    }
+
+    public function test_owner_can_reply_and_member_sees_the_reply(): void
+    {
+        $owner = User::where('role', 'owner')->firstOrFail();
+        $member = User::where('username', 'budisudrajat')->firstOrFail();
+        $masukan = KritikSaran::where('pelanggan_id', $member->pelanggan->id)->firstOrFail();
+
+        $this->actingAs($owner)->get('/owner/kritik-saran')->assertOk()
+            ->assertSee($masukan->isi)->assertSee('Balas')->assertSee('PLG-0004')->assertDontSee('Tamu');
+
+        $this->actingAs($owner)->put('/owner/kritik-saran/'.$masukan->id.'/balasan', ['balasan' => ''])
+            ->assertSessionHasErrorsIn('balas'.$masukan->id, 'balasan');
+
+        $this->actingAs($owner)->from('/owner/kritik-saran')
+            ->put('/owner/kritik-saran/'.$masukan->id.'/balasan', ['balasan' => 'Susu oat segera tersedia.'])
+            ->assertRedirect('/owner/kritik-saran')
+            ->assertSessionHas('success');
+
+        $masukan->refresh();
+        $this->assertSame($owner->id, $masukan->dibalas_oleh);
+        $this->assertNotNull($masukan->dibalas_pada);
+
+        $this->actingAs($member)->get('/pelanggan/kritik-saran')->assertOk()->assertSee('Susu oat segera tersedia.');
+        $this->actingAs($member)->put('/owner/kritik-saran/'.$masukan->id.'/balasan', ['balasan' => 'Bukan owner'])
+            ->assertForbidden();
+    }
+
+    public function test_sender_name_and_code_remain_after_member_is_deleted(): void
+    {
+        $owner = User::where('role', 'owner')->firstOrFail();
+        $budi = Pelanggan::where('no_telp', '081234567890')->firstOrFail();
+
+        $this->actingAs($owner)->delete('/owner/pelanggan/'.$budi->id)->assertRedirect();
+
+        $this->actingAs($owner)->get('/owner/kritik-saran')->assertOk()
+            ->assertSee('Budi Sudrajat')->assertSee('PLG-0001')->assertDontSee('Tamu');
+    }
+
+    public function test_only_owner_can_print_the_member_card_pdf(): void
+    {
+        $owner = User::where('role', 'owner')->firstOrFail();
+        $kasir = User::where('role', 'kasir')->firstOrFail();
+
+        $this->actingAs($owner)->get('/owner/promosi')->assertOk()->assertSee('Cetak Kartu Member (PDF)');
+
+        $respons = $this->actingAs($owner)->get('/owner/kartu-member/pdf')->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $respons->getContent());
+        $this->assertSame(2, preg_match_all('#/Type\s*/Page\b#', $respons->getContent())); // depan & belakang
+
+        $this->actingAs($kasir)->get('/owner/kartu-member/pdf')->assertForbidden();
     }
 
     private function produkUji(int $harga): Produk

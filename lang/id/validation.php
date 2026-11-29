@@ -21,11 +21,18 @@ return [
     ],
     'numeric' => ':attribute harus berupa angka.',
     'required' => ':attribute wajib diisi.',
+    'required_with' => ':attribute wajib diisi jika :values diisi.',
     'required_if' => ':attribute wajib diisi jika :other bernilai :value.',
     'required_unless' => ':attribute wajib diisi kecuali :other bernilai :values.',
     'string' => ':attribute harus berupa teks.',
     'unique' => ':attribute sudah terdaftar.',
+    'custom' => [
+        'username' => [
+            'regex' => 'Username hanya boleh berisi huruf kecil, angka, titik, dan garis bawah (tanpa spasi).',
+        ],
+    ],
     'attributes' => [
+        'username' => 'username',
         'name' => 'nama',
         'nama' => 'nama',
         'email' => 'email',

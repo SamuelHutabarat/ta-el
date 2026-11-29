@@ -17,10 +17,11 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_new_members_can_register_with_name_and_phone_number(): void
+    public function test_new_members_can_register_with_username_and_phone_number(): void
     {
         $response = $this->post('/register', [
             'name' => 'Test Member',
+            'username' => 'testmember',
             'no_telp' => '0812-3456-7000',
             'password' => 'password',
             'password_confirmation' => 'password',

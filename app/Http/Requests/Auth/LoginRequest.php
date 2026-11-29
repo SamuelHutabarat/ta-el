@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Support\Telepon;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -23,7 +22,7 @@ class LoginRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
-     * Field "email" menerima alamat email (staf) atau nomor telepon (member).
+     * Field "email" menerima alamat email (staf) atau username (member).
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -44,10 +43,10 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $identitas = trim($this->string('email')->toString());
+        $identitas = Str::lower(trim($this->string('email')->toString()));
         $kredensial = str_contains($identitas, '@')
-            ? ['email' => Str::lower($identitas)]
-            : ['no_telp' => Telepon::normalisasi($identitas) ?? ''];
+            ? ['email' => $identitas]
+            : ['username' => $identitas];
 
         if (! Auth::attempt($kredensial + ['password' => $this->string('password')->toString()], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());

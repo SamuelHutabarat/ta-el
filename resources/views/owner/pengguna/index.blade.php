@@ -27,7 +27,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Nama Pengguna</th>
-                            <th>Email / No. Telepon</th>
+                            <th>Login (Email / Username)</th>
                             <th>Hak Akses / Role</th>
                             <th>Tanggal Registrasi</th>
                             <th class="text-center" style="width: 120px;">Aksi</th>
@@ -38,7 +38,7 @@
                             <tr>
                                 <td>{{ $user->id }}</td>
                                 <td class="fw-bold text-light">{{ $user->name }}</td>
-                                <td>{{ $user->email ?? ($user->no_telp ?? '-') }}</td>
+                                <td>{{ $user->role === 'pelanggan' ? ($user->username ?? $user->email ?? '-') : ($user->email ?? '-') }}</td>
                                 <td>
                                     @if($user->role === 'owner')
                                         <span class="badge bg-warning text-dark fw-bold px-2.5 py-1.5"><i class="fa-solid fa-crown me-1"></i> Owner</span>

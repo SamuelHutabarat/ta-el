@@ -10,6 +10,7 @@ use App\Models\Produk;
 use App\Models\Promosi;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Support\Username;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -36,7 +37,7 @@ class DatabaseSeeder extends Seeder
             User::create(['name' => 'Tantri', 'email' => 'tantri@tkp.com', 'password' => $password, 'role' => 'kasir']),
         ];
 
-        // 2. Member: login memakai nomor telepon (tanpa email)
+        // 2. Member: login memakai username (tanpa email)
         $daftarMember = [
             ['nama' => 'Budi Sudrajat', 'no_telp' => '081234567890', 'status' => 'Gold', 'poin' => 120, 'total' => 1500000, 'gabung' => Carbon::now()->subMonths(6), 'lahir' => Carbon::now()->addDays(5)->subYears(28)],
             ['nama' => 'Samuel', 'no_telp' => '081298765432', 'status' => 'Gold', 'poin' => 95, 'total' => 1250000, 'gabung' => Carbon::now()->subMonths(5), 'lahir' => Carbon::now()->addDays(60)->subYears(30)],
@@ -50,6 +51,7 @@ class DatabaseSeeder extends Seeder
         foreach ($daftarMember as $i => $m) {
             $user = User::create([
                 'name' => $m['nama'],
+                'username' => Username::dariNama($m['nama']),
                 'email' => null,
                 'no_telp' => $m['no_telp'],
                 'password' => $password,
@@ -336,6 +338,6 @@ class DatabaseSeeder extends Seeder
         // 7. Seed kritik & saran
         KritikSaran::create(['pelanggan_id' => $allMembers[0]->id, 'jenis' => 'Saran', 'isi' => 'Mohon tambahkan pilihan susu oat untuk semua menu kopi.']);
         KritikSaran::create(['pelanggan_id' => $allMembers[2]->id, 'jenis' => 'Kritik', 'isi' => 'Antrian saat jam makan siang cukup panjang, mohon kasir ditambah.']);
-        KritikSaran::create(['pelanggan_id' => null, 'jenis' => 'Saran', 'isi' => 'Kursi di area luar sebaiknya diberi peneduh.']);
+        KritikSaran::create(['pelanggan_id' => $allMembers[3]->id, 'jenis' => 'Saran', 'isi' => 'Kursi di area luar sebaiknya diberi peneduh.']);
     }
 }

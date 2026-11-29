@@ -42,6 +42,15 @@
                         @enderror
                     </div>
 
+                    <!-- Username -->
+                    <div class="col-12 col-md-6">
+                        <label for="username" class="form-label form-label-coffee">Username (wajib untuk Pelanggan, untuk login)</label>
+                        <input type="text" class="form-control form-control-coffee @error('username') is-invalid @enderror" id="username" name="username" value="{{ old('username', $user->username) }}" placeholder="Contoh: rianpratama" maxlength="30" autocapitalize="none" spellcheck="false">
+                        @error('username')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <!-- No. Telepon -->
                     <div class="col-12 col-md-6">
                         <label for="no_telp" class="form-label form-label-coffee">No. Telepon (wajib untuk Pelanggan)</label>
