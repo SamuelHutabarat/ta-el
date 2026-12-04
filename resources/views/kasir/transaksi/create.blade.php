@@ -8,11 +8,13 @@
     .pos-container {
         display: flex;
         gap: 1.5rem;
-        height: calc(100vh - 150px);
+        min-height: calc(100vh - 150px);
     }
     
     .pos-menu {
         flex: 1;
+        /* Let the checkout size the row without expanding the product list. */
+        contain: size;
         overflow-y: auto;
         padding-right: 5px;
     }
@@ -24,7 +26,6 @@
         border-radius: 16px;
         display: flex;
         flex-direction: column;
-        height: 100%;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     }
     
@@ -38,6 +39,7 @@
     
     .cart-items {
         flex-grow: 1;
+        height: 8rem;
         overflow-y: auto;
         padding: 1rem;
     }
